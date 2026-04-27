@@ -1,0 +1,4 @@
+.env
+goip-smsd
+*.exe
+.DS_Store

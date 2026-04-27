@@ -1,0 +1,18 @@
+[Unit]
+Description=GoIP SMS receive daemon (goip-smsd)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Create a dedicated user; ensure SPOOL_DIR is writable and binary is installed.
+# User=goip-sms
+# Group=goip-sms
+EnvironmentFile=-/etc/goip-smsd.env
+ExecStart=/usr/local/bin/goip-smsd
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

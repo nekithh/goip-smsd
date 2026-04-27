@@ -1,0 +1,8 @@
+.git
+.github
+*.md
+PLAN.txt
+server.py
+sms-server.service
+.env
+.env.*

@@ -1,0 +1,42 @@
+# Example: cp docker-compose.example.yml docker-compose.yml && docker compose up -d --build
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: goip_sms
+      POSTGRES_PASSWORD: goip_sms_change_me
+      POSTGRES_DB: goip_sms
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U goip_sms -d goip_sms"]
+      interval: 3s
+      timeout: 5s
+      retries: 5
+
+  goip-smsd:
+    build: .
+    ports:
+      - "44444:44444/udp"
+      - "8080:8080"
+    environment:
+      DATABASE_URL: postgres://goip_sms:goip_sms_change_me@db:5432/goip_sms?sslmode=disable
+      GOIP_SMS_HTTP_ADDR: 0.0.0.0:8080
+      GOIP_SMS_API_KEY: change_me_in_production
+      GOIP_SMS_SPOOL_DIR: /data/spool
+      GOIP_SMS_LOG_LEVEL: info
+      # If the GoIP is reachable from this container, enable outbound (real SMS):
+      # GOIP_SMS_OUTBOUND_ENABLED: "1"
+      # GOIP_SMS_OUTBOUND_HOST: "192.168.200.1"
+      # GOIP_SMS_OUTBOUND_PORT: "9991"
+      # GOIP_SMS_OUTBOUND_PASSWORD: "your_device_password"
+    volumes:
+      - spool:/data/spool
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  spool:

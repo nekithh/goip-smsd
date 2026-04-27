@@ -1,0 +1,82 @@
+openapi: 3.0.3
+info:
+  title: goip-smsd API
+  version: 1.0.0
+  description: |
+    HTTP interface for a GoIP SMS bridge. All `/api/v1` routes require authentication
+    when `API_KEY` is set: header `Authorization: Bearer <key>` or `X-API-Key: <key>`.
+servers:
+  - url: http://127.0.0.1:8080
+paths:
+  /healthz:
+    get:
+      summary: Liveness
+      responses:
+        "200":
+          description: JSON with ok, version, db_connected, udp_bound, outbound_configured
+  /api/v1/messages:
+    get:
+      summary: List inbound SMS
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, default: 50 }
+        - in: query
+          name: offset
+          schema: { type: integer, default: 0 }
+        - in: query
+          name: since
+          description: RFC3339 timestamp
+          schema: { type: string, format: date-time }
+        - in: query
+          name: client_id
+          schema: { type: string }
+      security: [ApiKey: []]
+  /api/v1/messages/{recvid}:
+    get:
+      summary: Get one inbound SMS
+      security: [ApiKey: []]
+  /api/v1/sms:
+    post:
+      summary: Send SMS via UDP handshake to the configured GoIP
+      description: |
+        Requires `OUTBOUND_ENABLED` and a valid `OUTBOUND_HOST` in the server environment.
+        Sends real traffic to the device.
+      security: [ApiKey: []]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [to, message]
+              properties:
+                to:
+                  type: string
+                  description: Destination number
+                message:
+                  type: string
+      responses:
+        "200":
+          description: Send accepted by protocol
+        "502":
+          description: Device / protocol error
+        "503":
+          description: Outbound not configured
+  /api/v1/sms/sent:
+    get:
+      summary: List outbound / audit log
+      security: [ApiKey: []]
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, default: 50 }
+        - in: query
+          name: offset
+          schema: { type: integer, default: 0 }
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
