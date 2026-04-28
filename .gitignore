@@ -1,4 +1,4 @@
 .env
-goip-smsd
+/goip-smsd
 *.exe
 .DS_Store
